@@ -31,7 +31,7 @@ class VideoController extends Controller
             'meta'          => null,
         ]);
 
-        $path = "videos/{$video->id}/source.mp4";
+        $path = "{$video->id}/source.mp4";
         Storage::disk('videos')->putFileAs("{$video->id}", $file, 'source.mp4');
 
 
