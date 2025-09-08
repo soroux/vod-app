@@ -1,0 +1,121 @@
+version: "3.9"
+
+name: vod-app
+
+services:
+  app:
+    build:
+      context: .
+    container_name: vod_app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-https://your-domain.example}
+      APP_KEY: ${APP_KEY:-base64:CHANGE_ME}
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-vod}
+      DB_USERNAME: ${DB_USERNAME:-vod}
+      DB_PASSWORD: ${DB_PASSWORD:-vod_pass}
+
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+
+      FILESYSTEM_DISK: local
+    depends_on:
+      - db
+      - redis
+    volumes:
+      # Persist and expose HLS/uploads to host Nginx
+      - type: bind
+        source: /srv/vod/storage/videos
+        target: /var/www/html/storage/app/videos
+      # Optional: persist full storage (uncomment if desired)
+      # - type: bind
+      #   source: /srv/vod/storage
+      #   target: /var/www/html/storage
+    ports:
+      # Expose php-fpm FastCGI to host Nginx (localhost only)
+      - 127.0.0.1:9000:9000
+    entrypoint: ["/entrypoint.sh"]
+    command: ["php-fpm"]
+
+  worker:
+    build:
+      context: .
+    container_name: vod_worker
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-https://your-domain.example}
+      APP_KEY: ${APP_KEY:-base64:CHANGE_ME}
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-vod}
+      DB_USERNAME: ${DB_USERNAME:-vod}
+      DB_PASSWORD: ${DB_PASSWORD:-vod_pass}
+
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+
+      FILESYSTEM_DISK: local
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - type: bind
+        source: /srv/vod/storage/videos
+        target: /var/www/html/storage/app/videos
+    entrypoint: ["/entrypoint.sh"]
+    command: ["sh", "-lc", "php artisan queue:work --sleep=1 --max-time=3600 --tries=1"]
+
+  db:
+    image: mysql:8.4
+    container_name: vod_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+      MYSQL_DATABASE: ${DB_DATABASE:-vod}
+      MYSQL_USER: ${DB_USERNAME:-vod}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-vod_pass}
+    command: ["--default-authentication-plugin=mysql_native_password", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: vod_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
+  redis_data:
+
+
