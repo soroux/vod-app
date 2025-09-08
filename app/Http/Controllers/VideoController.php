@@ -59,7 +59,7 @@ class VideoController extends Controller
             'meta' => $video->meta,
             'playback' => $video->status === 'ready'
                 ? [
-                    'master_m3u8' => "$basePath/hls/stream.m3u8",
+                    'master_m3u8' => "$basePath/hls/master.m3u8",
                     // Web players often auto-detect; still exposing direct variants can help debugging:
                     'variants' => [
                         '1080p' => "$basePath/hls/1080p/stream.m3u8",
