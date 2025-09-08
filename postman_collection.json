@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "VOD App API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Upload MP4 and retrieve HLS playback URLs"
+  },
+  "item": [
+    {
+      "name": "Upload Video",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/videos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "videos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Video",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/videos/{{videoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "videos",
+            "{{videoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Has id and status', function () { pm.expect(json).to.have.property('id'); pm.expect(json).to.have.property('status'); });",
+              "if (json.status === 'ready') {",
+              "  pm.test('Has playback URLs', function () {",
+              "    pm.expect(json).to.have.property('playback');",
+              "    pm.expect(json.playback).to.have.property('master_m3u8');",
+              "  });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "response": []
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://your-host-or-domain"
+    },
+    {
+      "key": "videoId",
+      "value": "1"
+    }
+  ]
+}
+
+
