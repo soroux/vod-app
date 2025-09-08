@@ -1,5 +1,3 @@
-version: "3.9"
-
 name: vod-app
 
 services:
@@ -92,7 +90,7 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE:-vod}
       MYSQL_USER: ${DB_USERNAME:-vod}
       MYSQL_PASSWORD: ${DB_PASSWORD:-vod_pass}
-    command: ["--default-authentication-plugin=mysql_native_password", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
