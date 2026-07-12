@@ -2,20 +2,16 @@
 // app/Http/Controllers/VideoController.php
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreVideoRequest;
 use App\Jobs\TranscodeVideo;
 use App\Models\Video;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class VideoController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreVideoRequest $request)
     {
-        $request->validate([
-            'file' => ['required','file','mimes:mp4','max:2048000'] // ~2GB (in MB)
-        ]);
-
         $file = $request->file('file');
         $mime = $file->getMimeType();
         if ($mime !== 'video/mp4') {
